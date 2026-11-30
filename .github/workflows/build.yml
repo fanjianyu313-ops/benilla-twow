@@ -32,6 +32,10 @@ on:
         description: "Release text in Markdown; the first line is the title"
         type: string
         default: ""
+      ios_only:
+        description: "Build only the iOS .ipa (skip desktop, macOS and Android)"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -57,6 +61,7 @@ jobs:
   # No `RUSTFLAGS=-Ctarget-cpu=native`: a runner's CPU is not the player's, and an uploaded
   # artifact has to be portable.
   desktop:
+    if: ${{ !inputs.ios_only }}
     name: ${{ matrix.flavor }} build (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
     strategy:
@@ -110,6 +115,7 @@ jobs:
   # drop. Put the app beside the WoW `Data` folder; its settings land beside it too
   # (`benilla_formats::release_dir`).
   macos:
+    if: ${{ !inputs.ios_only }}
     name: ${{ matrix.flavor }} build (macos universal)
     runs-on: macos-latest
     strategy:
@@ -192,6 +198,7 @@ jobs:
   # a plain `cargo build`. Compile, link and signed `--release` packaging are proven; installing and
   # running the APK on a device or emulator is not done here.
   android:
+    if: ${{ !inputs.ios_only }}
     name: build (android)
     runs-on: ubuntu-latest
     steps:
