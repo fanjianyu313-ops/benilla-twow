@@ -109,6 +109,7 @@ impl CharSections {
     /// The 256² base body skin for a skin colour (`sectionType 0`).
     pub fn skin_texture(&self, race: u8, sex: u8, skin_color: u8) -> Option<&str> {
         self.tex(race, sex, SECTION_SKIN, 0, skin_color, 0)
+            .or_else(|| self.tex(race, sex, SECTION_SKIN, 0, 0, 0))
     }
 
     /// The extra skin (`sectionType 0`, `TextureName[1]`), bound uncomposited to M2 texture type 8;

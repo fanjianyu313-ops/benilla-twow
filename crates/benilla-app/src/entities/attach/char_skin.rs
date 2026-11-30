@@ -275,7 +275,7 @@ fn composite_plan(
             }
         }
     }
-    sections.tables.composite_plan(
+    let plan = sections.tables.composite_plan(
         key.race,
         key.sex,
         key.skin,
@@ -286,7 +286,14 @@ fn composite_plan(
         worn,
         key.emblem,
         key.tabard_preview,
-    )
+    );
+    if plan.is_none() {
+        warn!(
+            "WHITE-BODY: composite_plan None race={} sex={} skin={} equip={:?}",
+            key.race, key.sex, key.skin, key.equip
+        );
+    }
+    plan
 }
 
 /// A world body's atlas. A baked NPC skin loads as is and is never waited on (the fork at

@@ -421,7 +421,11 @@ pub(in crate::entities) fn ensure_item_model(
         ItemModelKind::Quiver => ("Quiver", 0),
     };
     let dir = format!("Item\\ObjectComponents\\{dir_name}");
-    let dm = match held.catalog.get(display) {
+    let disp = display;
+    if held.catalog.get(disp).is_none() {
+        warn!("WHITE-GEAR: display {disp} NOT in ItemDisplayInfo catalog");
+    }
+    let dm = match held.catalog.get(disp) {
         Some(d) if d.model[col].is_some() => {
             let mut model = d.model[col].clone().unwrap();
             if let ItemModelKind::Helm { race, sex } = kind {
@@ -434,6 +438,9 @@ pub(in crate::entities) fn ensure_item_model(
                 model = named;
             }
             let disp_id = display;
+            if d.model_texture[col].is_none() {
+                warn!("WHITE-GEAR: display {disp_id} model {model} has NO texture (col {col})");
+            }
             debug!(
                 "item model display {disp_id} → {dir}\\{model} (tex {:?})",
                 d.model_texture[col]

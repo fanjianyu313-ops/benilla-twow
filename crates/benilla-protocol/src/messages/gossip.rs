@@ -58,10 +58,11 @@ pub(super) fn read_gossip_message(
 ) -> io::Result<(u64, u32, Vec<GossipOption>, Vec<QuestOption>)> {
     let npc_guid = read_u64_le(r)?;
     let text_id = read_u32_le(r)?;
-    // A count of 16 or more reads as 15 (`0x4e271d`-`0x4e2722`), and the quest count is read from
-    // the bytes after those 15, as the reference reads it: no 16th option exists.
-    let option_count = read_u32_le(r)?.min(15);
-    let mut options = Vec::with_capacity(capacity_hint(option_count, 15));
+    // Read the full option count up to the display limit (`NUMGOSSIPBUTTONS` is 32): a Turtle/
+    // FTPlus2 menu (the teleporter's Kalimdor page) sends more than the vanilla 15, and capping at
+    // 15 misreads the 16th option as the quest count.
+    let option_count = read_u32_le(r)?.min(32);
+    let mut options = Vec::with_capacity(capacity_hint(option_count, 32));
     for _ in 0..option_count {
         options.push(GossipOption {
             index: read_u32_le(r)?,

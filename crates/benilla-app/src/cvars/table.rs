@@ -239,7 +239,7 @@ pub(crate) const REGISTERED: &[Registered] = &[
     // which fails on a host with more logical CPUs; `0x42c060` then reads the calibrated counter
     // rate (`0x884060`), above 1500 MHz on a current x86 part, so those hosts register "50". It is
     // shipped (`sound::output::MIX_AHEAD_MS` is the same number, and a test holds the two together).
-    same("SoundBufferSize", "50").latched(),
+    same("SoundBufferSize", "150").latched(),
     // benilla's own, not a 1.12 CVar. Deviation: the reference clips at full scale and has no
     // headroom mechanism (its SFX-bus duck `0x457960` is a sidechain armed only by server-pushed
     // voice lines); benilla limits because every SFX is mastered to full scale and overlapping

@@ -260,6 +260,10 @@ pub(crate) struct Synth {
     held: Vec<PadBinding>,
     pressed: Vec<PadBinding>,
     released: Vec<PadBinding>,
+    /// Releases deferred one frame, so a `runOnUp` binding's down and up are not the same frame:
+    /// the action buttons' `AB{n}=keystate` must stay `"down"` for the button's own update to read
+    /// it before the `"up"` arrives.
+    pending_releases: Vec<PadBinding>,
     /// Movement commands the sticks hold this frame (always `Held` kinds).
     movement: Vec<&'static str>,
     /// Host commands to fire with an amount (the pinch zoom).
@@ -315,6 +319,7 @@ pub(crate) fn apply(
     let synth = &mut *synth;
     let pressed = std::mem::take(&mut synth.pressed);
     let released = std::mem::take(&mut synth.released);
+    let pending = std::mem::take(&mut synth.pending_releases);
     let held = std::mem::take(&mut synth.held);
     let movement = std::mem::take(&mut synth.movement);
     let fires = std::mem::take(&mut synth.fires);
@@ -366,7 +371,9 @@ pub(crate) fn apply(
                 PadBinding::None | PadBinding::Special(_) => {}
             }
         }
-        for b in &released {
+        // The previous frame's releases run now, one frame after their press: a tap's down and up
+        // are separate frames, as the virtual mouse's are (see `inilla::mouse`).
+        for b in &pending {
             if let PadBinding::Command(name) = b {
                 if !is_movement_or_held(name) {
                     if let Some(s) = script.as_deref_mut() {
@@ -396,6 +403,9 @@ pub(crate) fn apply(
             latches.synth_hold(script.as_deref_mut(), c);
         }
     });
+    // This frame's releases become next frame's pending ones: the press fired now, the release
+    // one frame later.
+    synth.pending_releases = released;
     synth.latched = want;
 
     // The zoom's one-shots and the calls Lua made with no host lent, applied into the state.
@@ -446,6 +456,7 @@ pub(crate) fn release_all(
     synth.held.clear();
     synth.pressed.clear();
     synth.released.clear();
+    synth.pending_releases.clear();
     synth.movement.clear();
     synth.fires.clear();
 }

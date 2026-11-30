@@ -137,7 +137,9 @@ pub(super) fn toggle_autorun(
     if !binds.fired(crate::bindings::Input::ToggleAutoRun) {
         return false;
     }
-    player.autorun = !player.autorun;
+    // The touch/controller tap already ran the `called` path above; the `fired` edge from that
+    // same press lingers into the next frame, so re-toggling here would turn autorun straight
+    // back off (the "runs one step then stops" bug). Do not toggle again.
     player.autorun
 }
 

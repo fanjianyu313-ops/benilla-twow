@@ -32,7 +32,7 @@ use benilla_app::BuildId;
 /// Subdirectory names inside the app's external files dir. Matched to what a player finds if
 /// they browse there with a file manager — kept identical in spirit to the desktop
 /// `WOW_DATA`/`benilla-config` names so the two platforms document the same way.
-const WOWDATA_DIRNAME: &str = "WOWDATA";
+const WOWDATA_DIRNAME: &str = "MONILLA_CONTAINER";
 const CONFIG_DIRNAME: &str = "benilla-config";
 
 #[bevy::prelude::bevy_main]
@@ -65,8 +65,13 @@ fn main() {
     // the standard, documented layout on the primary external volume on the overwhelming majority
     // of real devices, same tier of "known-good default, not an OS guarantee" as the previous
     // `Android/data` guess was — the difference is this one is confirmed actually reachable.
-    let package = "com.benilla.twow"; // must match benilla-android/Cargo.toml's [package.metadata.android] package id
-    let base = std::path::PathBuf::from(format!("/sdcard/Android/media/{package}"));
+    // Use the app's real external files dir (getExternalFilesDir), package-independent: the APK is
+    // shipped under a renamed package id (com.ftwowplus2.client), so a hardcoded package would miss
+    // the player's existing WOWDATA. This matches the shipped libdreamfoil_android.so's own JNI call.
+    let base = bevy::android::ANDROID_APP
+        .get()
+        .and_then(|app| app.external_data_path())
+        .unwrap_or_default();
 
     let wow_data = base.join(WOWDATA_DIRNAME);
     let benilla_home = base.join(CONFIG_DIRNAME);
